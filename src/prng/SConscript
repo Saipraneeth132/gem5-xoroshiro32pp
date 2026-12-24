@@ -1,0 +1,5 @@
+Import('*')
+
+if env['CONF']['PROTOCOL'] != 'None':
+    SimObject('Xoroshiro32PP.py')
+    Source('xoroshiro32_pp.cc')

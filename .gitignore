@@ -1,0 +1,19 @@
+# gem5 build artifacts
+build/
+m5out/
+gem5/
+
+# Compiled objects / intermediates
+*.o
+*.so
+*.i
+*.s
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db

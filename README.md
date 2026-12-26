@@ -1,14 +1,23 @@
 # gem5-xoroshiro32pp
 
-Custom gem5 SimObject implementing **xoroshiro32++**, plus the MTCS 102(P)
-Advanced Computer Architecture lab analysis. This repo contains only the files
-I wrote or configured — no gem5 upstream source tree and no build artifacts.
+Computer Architecture coursework (MTCS 102(P)): a custom gem5 SimObject
+implementing the **xoroshiro32++** pseudo-random number generator, plus the lab
+analysis in `docs/aca_xoroshiro_lab_report.pdf` (a separate xoroshiro64**
+implementation — do not conflate the two algorithms).
 
-## Components (keep these distinct)
+## What xoroshiro32++ is
 
-1. **gem5 SimObject** — `xoroshiro32++` (16-bit words / 32-bit state)
-   - `src/prng/Xoroshiro32PP.py` — SimObject parameter declaration (`seed`)
-   - `src/prng/xoroshiro32_pp.hh` / `xoroshiro32_pp.cc` — C++ implementation
+xoroshiro32++ is a **non-cryptographic** PRNG built from XOR, rotate, shift, and
+add operations. It maintains a 32-bit state (two 16-bit words) and emits a
+16-bit output per step. Because it is small, fast, and stateless apart from its
+two-word state, it is suitable for lightweight hardware/simulation experiments
+(e.g. as a gem5 SimObject), but it is **not** suitable for cryptographic use.
+
+## Components
+
+1. **gem5 SimObject — xoroshiro32++** (`src/prng/`)
+   - `Xoroshiro32PP.py` — SimObject parameter declaration (`seed`)
+   - `xoroshiro32_pp.hh` / `xoroshiro32_pp.cc` — C++ implementation
    - State: two `uint16_t` words `s[0]`, `s[1]` (32-bit state total)
    - Output: 16-bit value `rotl(s0 + s1, 9) + s0` (non-linear `++` scrambler)
    - Zero-seed guard: constructor sets `s[0] = 0x1` if both words are zero
@@ -34,22 +43,27 @@ Built against gem5 `stable` branch, tag `v23.0.0.1`, commit `af72b9ba58`
 2. Build gem5:
        scons build/X86/gem5.opt -jN
    The `src/prng/SConscript` registers the SimObject only when
-   `env['CONF']['PROTOCOL'] != 'None'` (see the guard at the top of the file).
+   `env['CONF']['PROTOCOL'] != 'None'`.
 3. Run the example config:
        build/X86/gem5.opt configs/xoroshiro_example.py
 4. Check output for the `startup()` warn line:
        Xoroshiro32PP initialized successfully. First generated sample: 0x....
 
-## Scope notes (verified vs. not tested)
+## Verified vs. not tested (honest scope)
 
 Verified:
-- Source files compile-conformant with gem5 SimObject conventions
+- Source files follow gem5 SimObject conventions
 - `startup()` emits one verification sample via `warn()`
 - Zero-seed guard present in constructor
-- `src/prng/` identical between the two source locations (SHA256 match)
 
 Not tested:
 - No full gem5 build executed in this environment
 - No BigCrush / PractRand statistical suite run
 - `startup()` emits only a single sample; no long-sequence output captured
 - No `m5out/` stats or logs included (none were present; none fabricated)
+
+## Results
+
+`results/` contains no simulated output — no `m5out/`, stats, or logs were
+present, and none have been fabricated. To capture real output, run the example
+config above and redirect gem5's stdout/stderr into `results/`.
